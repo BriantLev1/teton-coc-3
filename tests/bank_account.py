@@ -1,4 +1,21 @@
 # bank_account.py
+def _is_positive_integer(value):
+    """
+    Return True if value is a positive integer, otherwise False.
+    """
+    return isinstance(value, int) and value > 0
+
+def _is_valid_account(account):
+    """
+    Return True if account is a valid account dict (created by create_account).
+    """
+    return (
+        isinstance(account, dict)
+        and "name" in account
+        and "balance" in account
+        and "transactions" in account
+    )
+
 
 def create_account(name, opening_balance=0):
     """
@@ -8,7 +25,13 @@ def create_account(name, opening_balance=0):
     Notice this is a TUPLE () rather than a LIST []. 
     A tuple is just an immutable version of a list.
     """
-    # TODO: validate name and opening_balance when appropriate
+    if not isinstance(name, str):
+        raise ValueError("name must be a string")
+    if not isinstance(opening_balance, int):
+        raise ValueError("opening_balance must be an integer")
+    if  opening_balance < 0:
+        raise ValueError("opening_balance must be non-negative")
+
     acct = {
         "name": name,
         # store integer balance
@@ -17,8 +40,8 @@ def create_account(name, opening_balance=0):
         "transactions": [],
     }
     if opening_balance != 0:
-        # TODO: apply opening balance and record transaction
-        raise NotImplementedError("TODO: apply opening_balance")
+        acct["balance"] = opening_balance
+        acct["transactions"].append(("opening_balance", opening_balance))
     return acct
 
 def deposit(account, amount):
@@ -27,8 +50,14 @@ def deposit(account, amount):
     - amount must be a positive integer; otherwise raise ValueError.
     - modify account in-place and return True.
     """
-    # TODO: implement deposit rules
-    raise NotImplementedError("TODO: implement deposit")
+    if not _is_valid_account(account):
+        raise ValueError("account must be a valid account dict")
+    if not _is_positive_integer(amount):
+        raise ValueError("amount must be a positive integer")
+
+    account["balance"] += amount
+    account["transactions"].append(("deposit", amount))
+    return True
 
 def withdraw(account, amount):
     """
@@ -36,8 +65,16 @@ def withdraw(account, amount):
     - amount must be a positive integer and <= balance; otherwise raise ValueError.
     - modify account in-place and return True.
     """
-    # TODO: implement withdraw
-    raise NotImplementedError("TODO: implement withdraw")
+    if not _is_valid_account(account):
+        raise ValueError("account must be a valid account dict")
+    if not _is_positive_integer(amount):
+        raise ValueError("amount must be a positive integer")
+    if amount > account["balance"]:
+        raise ValueError("amount exceeds account balance")
+
+    account["balance"] -= amount
+    account["transactions"].append(("withdraw", amount))
+    return True
 
 def transfer(from_account, to_account, amount):
     """
@@ -48,12 +85,28 @@ def transfer(from_account, to_account, amount):
       in from_account and ("transfer_in", amount) in to_account, then return True.
     - on failure: raise ValueError without mutating accounts.
     """
-    # TODO: implement transfer safely (validate before mutating)
-    raise NotImplementedError("TODO: implement transfer")
+    if not _is_valid_account(from_account):
+        raise ValueError("from_account must be a valid account dict")
+    if not _is_valid_account(to_account):
+        raise ValueError("to_account must be a valid account dict")
+    if not _is_positive_integer(amount):
+        raise ValueError("amount must be a positive integer")
+    if amount > from_account["balance"]:
+        raise ValueError("amount exceeds from_account balance")
+
+    # perform the transfer
+    from_account["balance"] -= amount
+    from_account["transactions"].append(("transfer_out", amount))
+
+    to_account["balance"] += amount
+    to_account["transactions"].append(("transfer_in", amount))
+
+    return True
 
 def account_str(account):
     """
     Return a readable single-line summary like "Alice: 100"
     """
-    # TODO: create and return the string
-    raise NotImplementedError("TODO: implement account_str")
+    if not _is_valid_account(account):
+        raise ValueError("account must be a valid account dict")
+    return f"{account['name']}: {account['balance']}"
