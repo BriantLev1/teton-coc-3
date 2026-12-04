@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://127.0.0.1:5500/web/join.html
+method: GET
+order: 2000
